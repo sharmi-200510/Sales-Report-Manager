@@ -1,0 +1,222 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Sales Report - Sales Pulse{% endblock %}
+
+{% comment %} {% block content %}
+<div class="content-card">
+    <div class="content-header">
+        <h2 class="content-title">Sales Report</h2>
+        <div style="display: flex; gap: 12px;">
+            <button class="btn-primary"
+                style="background: rgba(255,255,255,0.1); box-shadow: none; border: 1px solid var(--border-color);"><i
+                    class="fa-solid fa-filter"></i> Filter</button>
+            <button class="btn-primary"><i class="fa-solid fa-download"></i> Export CSV</button>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+        <div
+            style="padding: 20px; background: rgba(16, 185, 129, 0.1); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.2);">
+            <div style="font-size: 14px; color: #10b981; font-weight: 600; text-transform: uppercase;">Total Sales Flow
+            </div>
+            <div style="font-size: 28px; font-weight: 800; margin-top: 8px;">₹{{ total_revenue|floatformat:2 }}</div>
+        </div>
+        <div
+            style="padding: 20px; background: rgba(59, 130, 246, 0.1); border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.2);">
+            <div style="font-size: 14px; color: #3b82f6; font-weight: 600; text-transform: uppercase;">Total Orders
+            </div>
+            <div style="font-size: 28px; font-weight: 800; margin-top: 8px;">{{ total_orders }}</div>
+        </div>
+        <div
+            style="padding: 20px; background: rgba(139, 92, 246, 0.1); border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.2);">
+            <div style="font-size: 14px; color: #8b5cf6; font-weight: 600; text-transform: uppercase;">Average Order
+                Value</div>
+            <div style="font-size: 28px; font-weight: 800; margin-top: 8px;">₹{{ avg_order|floatformat:2 }}</div>
+        </div>
+    </div>
+
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sale ID</th>
+                <th>Customer</th>
+                <th>Item</th>
+                <th>Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.sale_date|date:"M d, Y" }}</td>
+                <td>#ORD-{{ sale.id }}</td>
+                <td>{{ sale.customer.name }}</td>
+                <td>{{ sale.product.name }}</td>
+                <td style="font-weight: 600;">₹{{ sale.total_amount }}</td>
+                <td>
+                    {% if sale.status == 'Completed' %}
+                    <span style="color: #10b981; font-size: 13px; font-weight: 600;"><i
+                            class="fa-solid fa-circle-check"></i> Completed</span>
+                    {% else %}
+                    <span style="color: #f59e0b; font-size: 13px; font-weight: 600;"><i class="fa-solid fa-clock"></i>
+                        Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">No sales recorded
+                    yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %} {% endcomment %}
+
+{% block content %}
+<div class="content-card">
+
+    {% comment %} <div class="content-header">
+        <h2 class="content-title">Sales Report</h2>
+    </div> {% endcomment %}
+
+    <!-- SUMMARY CARDS -->
+    <div class="stats-grid">
+        <div class="stat-card green">
+            <p>Total Sales</p>
+            <h2>₹{{ total_revenue|floatformat:2 }}</h2>
+        </div>
+
+        <div class="stat-card blue">
+            <p>Total Orders</p>
+            <h2>{{ total_orders }}</h2>
+        </div>
+
+        <div class="stat-card purple">
+            <p>Average Order</p>
+            <h2>₹{{ avg_order|floatformat:2 }}</h2>
+        </div>
+    </div>
+
+    <!-- GRAPH -->
+    <div class="chart-box">
+        <canvas id="salesChart"></canvas>
+    </div>
+
+    <!-- TABLE (optional keep) -->
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sale ID</th>
+                <th>Customer</th>
+                <th>Item</th>
+                <th>Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.sale_date|date:"M d" }}</td>
+                <td>#ORD-{{ sale.id }}</td>
+                <td>{{ sale.customer.name }}</td>
+                <td>{{ sale.product.name }}</td>
+                <td>₹{{ sale.total_amount }}</td>
+                <td>{{ sale.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+<style>
+    .stats-grid {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: nowrap;   /* IMPORTANT */
+    }
+
+    .stat-card {
+    flex: 1;
+    min-width: 0;        /* Prevent overflow */
+    }
+    .chart-box {
+        margin: 30px 0;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .custom-table th,
+    .custom-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: left;
+    }
+
+    .custom-table thead {
+        background: rgba(255, 255, 255, 0.05);
+    }
+</style>
+
+{% comment %} {% block extra_css %} {% endcomment %}
+<!-- CHART SCRIPT -->
+<script>
+    const labels = [
+        {% for sale in sales %}
+            "{{ sale.sale_date|date:'M d' }}",
+        {% endfor %}
+    ];
+
+    const data = [
+        {% for sale in sales %}
+            {{ sale.total_amount }},
+        {% endfor %}
+    ];
+
+    const ctx = document.getElementById('salesChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',   // you can change to 'bar'
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Sales Amount (₹)',
+                data: data,
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#fff"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#aaa" }
+                },
+                y: {
+                    ticks: { color: "#aaa" }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

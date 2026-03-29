@@ -1,0 +1,62 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Sales Entry - Sales Pulse{% endblock %}
+
+{% block content %}
+<div class="content-card" style="max-width: 800px; margin: 0 auto;">
+    <div class="content-header">
+        <h2 class="content-title">New Sales Entry</h2>
+    </div>
+
+    <form method="post" style="display: flex; flex-direction: column; gap: 24px;">
+        {% csrf_token %}
+        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column; gap: 8px;">
+                <label style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Customer</label>
+                {{ form.customer }}
+            </div>
+            <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column; gap: 8px;">
+                <label style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Sale Date</label>
+                {{ form.sale_date }}
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Product</label>
+            {{ form.product }}
+        </div>
+
+        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column; gap: 8px;">
+                <label style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Quantity</label>
+                {{ form.quantity }}
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Order Notes</label>
+            {{ form.notes }}
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); margin: 10px 0;"></div>
+
+        <button type="submit" class="btn-primary" style="justify-content: center; padding: 16px; font-size: 16px;">
+            <i class="fa-solid fa-check-circle"></i> Complete Sale
+        </button>
+    </form>
+    <style>
+        form input,
+        form select,
+        form textarea {
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</div>
+{% endblock %}

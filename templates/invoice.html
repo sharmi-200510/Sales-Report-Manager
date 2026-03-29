@@ -1,0 +1,92 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Invoices - Sales Pulse{% endblock %}
+
+{% block content %}
+
+<!-- CREATE INVOICE -->
+<div class="content-card" style="margin-bottom: 30px;">
+    <div class="content-header">
+        <h2 class="content-title">Create Invoice</h2>
+    </div>
+
+    <form method="post" style="display: flex; gap: 15px; flex-wrap: wrap;">
+        {% csrf_token %}
+
+        {% for field in form %}
+        {% comment %} <div style="display: flex; flex-direction: column; gap: 6px; min-width: 150px; flex:1;"> {% endcomment %}
+        <div style="display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px;">    
+        <label style="font-size: 14px;">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-primary">
+            <i class="fa-solid fa-file-invoice"></i> Add
+        </button>
+    </form>
+</div>
+
+<!-- INVOICE TABLE -->
+<div class="content-card">
+    <div class="content-header">
+        <h2 class="content-title">Invoices</h2>
+    </div>
+
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>Invoice ID</th>
+                <th>Client</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for invoice in invoices %}
+            <tr>
+                <td>{{ invoice.invoice_id }}</td>
+                <td>{{ invoice.client.name }}</td>
+                <td>{{ invoice.issue_date|date:"M d, Y" }}</td>
+                <td>{{ invoice.due_date|date:"M d, Y" }}</td>
+                <td>₹{{ invoice.amount }}</td>
+
+                <td>
+                    {% if invoice.status == 'PAID' %}
+                        <span style="color:#10b981;">PAID</span>
+                    {% elif invoice.status == 'UNPAID' %}
+                        <span style="color:#f59e0b;">UNPAID</span>
+                    {% else %}
+                        <span style="color:#ef4444;">OVERDUE</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if invoice.pk %}
+                        <a href="{% url 'download_invoice' invoice.pk %}" style="color:#bb77ff;">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+
+                        <a href="{% url 'print_invoice' invoice.pk %}" style="margin-left:10px; color:#a5a5b5;">
+                            <i class="fa-solid fa-print"></i>
+                        </a>
+                    {% else %}
+                        <span style="color:red;">No ID</span>
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align:center;">No invoices found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

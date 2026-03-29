@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Print Invoice</title>
+</head>
+<body onload="window.print()">
+
+<h2>Invoice</h2>
+<p><strong>ID:</strong> {{ invoice.invoice_id }}</p>
+<p><strong>Client:</strong> {{ invoice.client.name }}</p>
+<p><strong>Amount:</strong> ₹{{ invoice.amount }}</p>
+<p><strong>Status:</strong> {{ invoice.status }}</p>
+
+</body>
+</html>

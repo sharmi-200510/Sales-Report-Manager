@@ -1,0 +1,101 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}User Management - Sales Pulse{% endblock %}
+
+{% block content %}
+<div class="content-card" style="margin-bottom: 30px;">
+    <div class="content-header">
+        <h2 class="content-title">Invite System User</h2>
+    </div>
+    <form method="post" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+        {% csrf_token %}
+        {% for field in form %}
+        <div style="display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px;">
+            <label style="color: var(--text-muted); font-size: 14px;">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary" style="height: 40px;"><i class="fa-solid fa-user-plus"></i> Invite
+            User</button>
+    </form>
+    <style>
+        form input,
+        form select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .helptext,
+        form ul {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+    </style>
+</div>
+
+<div class="content-card">
+    <div class="content-header">
+        <h2 class="content-title">System Users</h2>
+    </div>
+
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                {% comment %} <th>Actions</th> {% endcomment %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div
+                            style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #3b82f6); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                            {{ user.username|make_list|first|upper }}
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">{{ user.username }}</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">{{ user.email }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    {% if user.is_superuser %}
+                    <span style="color: #bb77ff; font-weight: 600; font-size: 13px;">Administrator</span>
+                    {% elif user.is_staff %}
+                    <span style="color: #a5a5b5; font-weight: 600; font-size: 13px;">Manager</span>
+                    {% else %}
+                    <span style="color: #a5a5b5; font-weight: 600; font-size: 13px;">Sales Agent</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.is_active %}
+                    <span style="color: #10b981; font-size: 13px;"><i class="fa-solid fa-circle"></i> Active</span>
+                    {% else %}
+                    <span style="color: #ef4444; font-size: 13px;"><i class="fa-solid fa-circle"></i> Inactive</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.last_login|timesince|default:"Never logged in" }} ago</td>
+                {% comment %} <td><button style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i
+                            class="fa-solid fa-ellipsis-vertical"></i></button></td> {% endcomment %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">No users found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Product Management - Sales Pulse{% endblock %}
+
+{% block content %}
+<div class="content-card" style="margin-bottom: 30px;">
+    <div class="content-header">
+        <h2 class="content-title">{% if editing %}Edit Product: #{{ form.instance.product_id }}{% else %}Add New
+            Product{% endif %}</h2>
+    </div>
+    <form method="post"
+        action="{% if editing %}{% url 'edit_product' form.instance.id %}{% else %}{% url 'product_management' %}{% endif %}"
+        style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+        {% csrf_token %}
+        {% for field in form %}
+        <div style="display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px;">
+            <label style="color: var(--text-muted); font-size: 14px;">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary" style="height: 40px;">
+            {% if editing %}<i class="fa-solid fa-save"></i> Save Changes{% else %}<i class="fa-solid fa-plus"></i> Add
+            Product{% endif %}
+        </button>
+        {% if editing %}
+        <a href="{% url 'product_management' %}" class="btn-primary"
+            style="height: 40px; background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); color: var(--text-main); text-decoration: none;">Cancel</a>
+        {% endif %}
+    </form>
+    <style>
+        form input,
+        form select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
+</div>
+
+<div class="content-card">
+    <div class="content-header">
+        <h2 class="content-title">Product Inventory</h2>
+    </div>
+
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            {% if editing and product.id == edit_id %}
+            <tr onclick="showProductDetails(
+                '{{ product.name }}',
+                '{{ product.category }}',
+                '{{ product.price }}',
+                '{{ product.stock }}',
+                '{{ product.total_customers }}'
+            )" style="cursor: pointer; background: rgba(124, 58, 237, 0.1); border-left: 3px solid var(--primary);">
+            {% else %}
+            <tr onclick="showProductDetails(
+                '{{ product.name }}',
+                '{{ product.category }}',
+                '{{ product.price }}',
+                '{{ product.stock }}',
+                '{{ product.total_customers }}'
+            )" style="cursor: pointer;">
+            {% endif %}
+
+                <td>#{{ product.product_id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>₹{{ product.price }}</td>
+                <td>
+                    {% if product.stock > 10 %}
+                    <span style="color: #10b981;">In Stock ({{ product.stock }})</span>
+                    {% elif product.stock > 0 %}
+                    <span style="color: #f59e0b;">Low Stock ({{ product.stock }})</span>
+                    {% else %}
+                    <span style="color: #ef4444;">Out of Stock</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'edit_product' product.id %}">✏️</a>
+                    <a href="{% url 'delete_product' product.id %}">🗑️</a>
+                </td>
+            </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+   <div id="productDetailsBox" style="
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 12px;
+        background: rgba(59,130,246,0.1);
+        border: 1px solid rgba(59,130,246,0.2);
+        display: none;
+    ">
+        <h3 id="productName"></h3>
+        <p id="productCategory"></p>
+        <p id="productPrice"></p>
+        <p id="productStock"></p>
+        <p id="customerCount"></p>
+    </div>
+</div>
+
+
+<script>
+function showProductDetails(name, category, price, stock, count) {
+    document.getElementById("productDetailsBox").style.display = "block";
+
+    document.getElementById("productName").innerText = "Product: " + name;
+    document.getElementById("productCategory").innerText = "Category: " + category;
+    document.getElementById("productPrice").innerText = "Price: ₹" + price;
+    document.getElementById("productStock").innerText = "Stock: " + stock;
+    document.getElementById("customerCount").innerText =
+        "Customers Purchased: " + count;
+}
+</script>
+{% endblock %}
